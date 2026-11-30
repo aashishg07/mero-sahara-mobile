@@ -1,0 +1,16 @@
+.dart_tool/
+build/
+.flutter-plugins*
+.packages
+*.iml
+.idea/
+
+# Firebase config — kept out of this public repo. Download it from the Firebase
+# console (Project settings → Your apps → Android) into android/app/.
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# Misc
+.DS_Store
+*.log
+.env
