@@ -1,0 +1,63 @@
+# Builds the app for the iOS *simulator* on a GitHub-hosted Mac, so it can be
+# tried without a Mac or an Apple account — e.g. in the browser on appetize.io.
+# Not installable on a real iPhone (that needs TestFlight / a paid Apple account).
+#
+# Run it: GitHub → Actions → "iOS simulator build" → Run workflow.
+# Needs the repository secret API_BASE (Settings → Secrets and variables →
+# Actions), e.g. https://<name>.trycloudflare.com. It is a secret, not an input,
+# so the backend address stays out of this public repo's logs.
+#
+# Output: artifact "MeroSahara-ios-simulator" containing MeroSahara-ios-simulator.zip
+# (a zipped Runner.app) — upload that zip to appetize.io as an iOS app.
+# Push notifications are disabled on iOS for now (no GoogleService-Info.plist),
+# and the simulator cannot receive them anyway.
+
+name: iOS simulator build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check API_BASE secret
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+        run: |
+          if [ -z "$API_BASE" ]; then
+            echo "::error::Set the repository secret API_BASE (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1    # same as local development
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Simulator builds need no code signing. Release mode is not available
+      # for the simulator, so this is a debug build (fine for testing).
+      - name: Build for iOS simulator
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+        run: flutter build ios --simulator --debug --dart-define=API_BASE="$API_BASE"
+
+      - name: Zip Runner.app
+        run: |
+          cd build/ios/iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent Runner.app "$GITHUB_WORKSPACE/MeroSahara-ios-simulator.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeroSahara-ios-simulator
+          path: MeroSahara-ios-simulator.zip
+          retention-days: 7

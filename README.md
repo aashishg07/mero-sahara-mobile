@@ -30,6 +30,20 @@ Optional: `--dart-define=EMERGENCY_NUMBER=100`.
 
 API contract: `docs/FRONTEND_INTEGRATION.md` in the backend repo.
 
+## Trying it on iOS without a Mac
+
+`.github/workflows/ios-simulator.yml` builds an iOS **simulator** app on GitHub's Macs.
+
+1. Once: add the repository secret `API_BASE` (Settings → Secrets and variables → Actions)
+   with the backend address, e.g. `https://<name>.trycloudflare.com`.
+2. Actions → **iOS simulator build** → **Run workflow** (about 10–15 min).
+3. Download the `MeroSahara-ios-simulator` artifact, unzip it once to get
+   `MeroSahara-ios-simulator.zip`, and upload that zip at <https://appetize.io> as an iOS app.
+   Appetize gives a link that runs the app in the browser.
+
+Push notifications are off on iOS for now (no `GoogleService-Info.plist`, no APNs key).
+Real iPhones need TestFlight and a paid Apple Developer account.
+
 ## Not done yet
 - Invitation deep links, ARB strings (UI is English; Nepali switches locale only)
 - Invoice/receipt PDF download, member permission editor
