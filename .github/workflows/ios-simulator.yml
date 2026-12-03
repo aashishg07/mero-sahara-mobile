@@ -29,14 +29,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pasted secrets often carry a stray space, newline, quotes or an invisible
+      # character (BOM / zero-width space); any of them
+      # makes the app fail on launch with "Scheme not starting with alphabetic
+      # character". Strip them, then refuse to build anything that is not a URL.
       - name: Check API_BASE secret
         env:
           API_BASE: ${{ secrets.API_BASE }}
         run: |
-          if [ -z "$API_BASE" ]; then
+          clean=$(printf '%s' "$API_BASE" | LC_ALL=C tr -cd 'A-Za-z0-9:/._-' | sed 's#/*$##')
+          if [ -z "$clean" ]; then
             echo "::error::Set the repository secret API_BASE (Settings → Secrets and variables → Actions)."
             exit 1
           fi
+          if ! printf '%s' "$clean" | grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]+)?$'; then
+            echo "::error::API_BASE must be just the address, like https://example.trycloudflare.com (no path, no /api/v1)."
+            exit 1
+          fi
+          echo "API_BASE_CLEAN=$clean" >> "$GITHUB_ENV"
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -55,9 +65,7 @@ jobs:
       # Simulator builds need no code signing. Release mode is not available
       # for the simulator, so this is a debug build (fine for testing).
       - name: Build for iOS simulator
-        env:
-          API_BASE: ${{ secrets.API_BASE }}
-        run: flutter build ios --simulator --debug --dart-define=API_BASE="$API_BASE"
+        run: flutter build ios --simulator --debug --dart-define=API_BASE="$API_BASE_CLEAN"
 
       - name: Zip Runner.app
         run: |
