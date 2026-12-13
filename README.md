@@ -11,7 +11,7 @@ Backend: [mero-sahara-backend](https://github.com/aashishg07/mero-sahara-backend
 2. Run against your local backend (USB/wireless device with `adb reverse tcp:8000 tcp:8000`):
 
        flutter pub get
-       flutter run                      # API_BASE defaults to http://localhost:8000
+       flutter run --dart-define=API_BASE=http://localhost:8000   # default is https://merosahara.duckdns.org
 
 3. Production build:
 

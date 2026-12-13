@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'src/core/push.dart';
 
-// localhost reaches the dev backend on a USB device via `adb reverse tcp:8000 tcp:8000`.
-const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'http://localhost:8000');
+// Production backend. Override for local dev: --dart-define=API_BASE=http://localhost:8000 (with `adb reverse tcp:8000 tcp:8000`).
+const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://merosahara.duckdns.org');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
